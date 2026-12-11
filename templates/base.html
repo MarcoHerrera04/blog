@@ -6,6 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Blog{% endblock titulo %}</title>
+  <link rel="icon" href="{% static 'img/logo.svg' %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
 </head>
 <body>
@@ -19,5 +20,8 @@
     {% block contenido %}
     {% endblock contenido %}
   </main>
+  <footer>
+    <p>&copy; 2026 Marco Antonio Herrera Villanueva</p>
+  </footer>
 </body>
 </html>
