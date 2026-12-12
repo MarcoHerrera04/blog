@@ -46,12 +46,16 @@ class PruebasBlog(TestCase):
         self.assertContains(respuesta, "Volver al inicio")
         self.assertTemplateUsed(respuesta, "publicacion_detalle.html")
 
+    def test_crear_publicacion_requiere_sesion(self):
+        respuesta = self.client.get(reverse("publicacion_nueva"))
+        self.assertRedirects(respuesta, "/cuentas/login/?next=/publicacion/nueva/")
+
     def test_vista_crear_publicacion(self):
+        self.client.force_login(self.usuario)
         respuesta = self.client.post(
             reverse("publicacion_nueva"),
             {
                 "titulo": "Nuevo título",
-                "autor": self.usuario.id,
                 "contenido": "Nuevo texto",
             },
         )
@@ -61,15 +65,20 @@ class PruebasBlog(TestCase):
         self.assertEqual(publicacion.contenido, "Nuevo texto")
 
     def test_vista_crear_publicacion_sin_titulo(self):
+        self.client.force_login(self.usuario)
         respuesta = self.client.post(
             reverse("publicacion_nueva"),
-            {"titulo": "", "autor": self.usuario.id, "contenido": "Nuevo texto"},
+            {
+                "titulo": "", 
+                "contenido": "Nuevo texto"
+            },
         )
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, "Este campo es obligatorio.")
         self.assertEqual(Publicacion.objects.count(), 1)
 
     def test_vista_editar_publicacion(self):
+        self.client.force_login(self.usuario)
         respuesta = self.client.post(
             reverse("publicacion_editar", kwargs={"pk": self.publicacion.pk}),
             {"titulo": "Título actualizado", "contenido": "Texto actualizado"},
@@ -79,7 +88,14 @@ class PruebasBlog(TestCase):
         self.assertEqual(self.publicacion.titulo, "Título actualizado")
         self.assertEqual(self.publicacion.contenido, "Texto actualizado")
 
+    def test_eliminar_publicacion_requiere_sesion(self):
+        url_eliminar = reverse("publicacion_eliminar", kwargs={"pk": self.publicacion.pk})
+        respuesta = self.client.post(url_eliminar)
+        self.assertRedirects(respuesta, f"/cuentas/login/?next={url_eliminar}")
+        self.assertTrue(Publicacion.objects.filter(pk=self.publicacion.pk).exists())
+
     def test_vista_eliminar_publicacion_get_no_borra(self):
+        self.client.force_login(self.usuario)
         respuesta = self.client.get(
             reverse("publicacion_eliminar", kwargs={"pk": self.publicacion.pk})
         )
@@ -87,6 +103,7 @@ class PruebasBlog(TestCase):
         self.assertTrue(Publicacion.objects.filter(pk=self.publicacion.pk).exists())
 
     def test_vista_eliminar_publicacion(self):
+        self.client.force_login(self.usuario)
         respuesta = self.client.post(
             reverse("publicacion_eliminar", kwargs={"pk": self.publicacion.pk})
         )
