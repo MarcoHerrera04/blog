@@ -1,0 +1,28 @@
+<!-- templates/publicacion_nueva.html -->
+{% extends "base.html" %}
+
+{% block titulo %}Nueva publicación{% endblock titulo %}
+
+{% block contenido %}
+    <h1>Nueva publicación</h1>
+    <form action="" method="post" class="formulario">
+        {% csrf_token %}
+        <p>
+            {{ form.titulo.label_tag }}
+            {{ form.titulo.errors }}
+            {{ form.titulo }}
+            <small class="meta">{{ form.titulo.help_text }}</small>
+        </p>
+        <p>
+            {{ form.autor.label_tag }}
+            {{ form.autor.errors }}
+            {{ form.autor }}
+        </p>
+        <p>
+            {{ form.contenido.label_tag }}
+            {{ form.contenido.errors }}
+            {{ form.contenido }}
+        </p>
+        <button type="submit" class="boton">Guardar</button>
+    </form>
+{% endblock contenido %}
